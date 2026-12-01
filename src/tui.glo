@@ -21,6 +21,7 @@
 #import "File_System/Copy";
 #import "Process/Environment";
 #import "Process/Command";
+#import "Process/Arguments";
 #import "Memory/Ownership";
 #import "util.glo";
 #import "theme.glo";
@@ -746,19 +747,31 @@ open_current :: (app: *App) {
     }
     if opener.count == 0 {
         opener.free();
-        opener = "xdg-open".clone();
+        #if EXEC.os == .Windows {
+            opener = "start".clone();
+        } else {
+            opener = "xdg-open".clone();
+        }
     }
     defer opener.free();
     // A graphical opener detaches; a terminal program takes the screen.
-    run_external(
-        app,
-        tprint("{} {}", opener, shell_quote(e.path)),
-        opener == "xdg-open" || opener == "open"
-    );
+    command := opener;
+    background := opener == "xdg-open" || opener == "open";
+    #if EXEC.os == .Windows {
+        if opener == "start" {
+            // The first quoted argument to start is a window title.
+            command = "start \"\"";
+            background = true;
+        }
+    }
+    run_external(app, tprint("{} {}", command, shell_quote(e.path)), background);
 }
 
-/// Wraps text in single quotes for /bin/sh.
+/// Quotes an argument for the platform shell.
 shell_quote :: (text: str) -> str {
+    #if EXEC.os == .Windows {
+        return quote_windows_batch_argument(text, context.temp_allocator).unwrap_or("\"\"");
+    }
     b: String_Builder;
     b.allocator = context.temp_allocator;
     b.write_byte(#char "'");
@@ -779,8 +792,14 @@ run_external :: (app: *App, line: str, background: bool) {
         return;
     }
     if background {
-        full := tprint("{} >/dev/null 2>&1 &", line);
-        _ := run_shell_command(full, tab.path);
+        #if EXEC.os == .Windows {
+            // start detaches itself; cmd has no POSIX background operator.
+            full := tprint("{} >nul 2>&1", line);
+            _ := run_shell_command(full, tab.path, .Inherited, false, true);
+        } else {
+            full := tprint("{} >/dev/null 2>&1 &", line);
+            _ := run_shell_command(full, tab.path);
+        }
         set_message(app, tprint("opened with: {}", line));
         return;
     }

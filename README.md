@@ -86,7 +86,8 @@ Where it deliberately differs from eza:
 The mouse works too. Click to move, double-click to open, right-click to
 mark, and use the wheel to scroll. Click a context number to switch to it.
 
-Enter on a file runs `$FLS_OPENER`, `$NNN_OPENER` or `xdg-open`. `e`, `o` and
+Enter on a file runs `$FLS_OPENER`, `$NNN_OPENER` or the platform default
+(`start` on Windows, `xdg-open` elsewhere). `e`, `o` and
 `!` suspend the browser, give the terminal to the program, and come back to
 the browser when it exits. To make the shell follow the browser:
 
