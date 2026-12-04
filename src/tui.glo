@@ -162,7 +162,7 @@ chrome :: (fg: u8, bg: Terminal_Color = .{}, flags: Terminal_Style_Flags = .None
 // ---------------------------------------------------------------------------
 // Entry point.
 
-#public {
+#enable(public);
 
 run_tui :: (options: *Options, snapshot: bool, keys: str) -> s32 {
     theme_init();
@@ -198,7 +198,7 @@ run_tui :: (options: *Options, snapshot: bool, keys: str) -> s32 {
     return status;
 }
 
-}
+#disable(public);
 
 run_interactive :: (app: *App) -> s32 {
     if !begin_session(app) {

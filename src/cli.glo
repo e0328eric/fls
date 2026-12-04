@@ -20,7 +20,7 @@
 #import "options.glo";
 #import "git.glo";
 
-#public {
+#enable(public);
 
 /// Everything the renderers need to know about the output.
 Render :: struct {
@@ -63,7 +63,7 @@ run_cli :: (options: *Options) -> s32 {
     return r.status;
 }
 
-}
+#disable(public);
 
 env_columns :: () -> ?ssize {
     text := environment_get_or("COLUMNS", "").unwrap_or("");

@@ -8,7 +8,7 @@
 #import "File_System/System";
 #import "util.glo";
 
-#public {
+#enable(public);
 
 Git_File :: struct {
     /// Path relative to the repository root; directories end with `/`.
@@ -21,8 +21,6 @@ Git_Repo :: struct {
     /// Canonical path of the work tree root.
     root: str;
     files: [..]Git_File;
-}
-
 }
 
 Git_File ::: instance Freeable {
@@ -38,10 +36,12 @@ Git_Repo ::: instance Freeable {
     }
 }
 
+#disable(public);
+
 repos: [..]Git_Repo;
 not_repos: [..]str;
 
-#public {
+#enable(public);
 
 /// The repository containing `directory`, loaded once and cached.
 git_repo_for :: (directory: str) -> ?*Git_Repo {
@@ -122,7 +122,7 @@ git_status_of :: (repo: *Git_Repo, path: str, is_dir: bool) -> (u8, u8) {
     return x, y;
 }
 
-}
+#disable(public);
 
 load_status :: (repo: *Git_Repo) {
     status := run_command(

@@ -12,7 +12,7 @@
 #import "Unicode";
 #import "Process";
 
-#public {
+#enable(public);
 
 /// Frees an owned string and leaves the zero (null) string in its place,
 /// which is safe to free again. Never store a literal in an owned field:
@@ -248,7 +248,7 @@ extension_of :: (name: str) -> str {
     return "";
 }
 
-}
+#disable(public);
 
 skip_whitespace :: (text: str, start: ssize) -> ssize {
     i := start;
@@ -364,7 +364,7 @@ group_cache: [..]Id_Name;
 own_groups: [..]u64;
 own_groups_loaded := false;
 
-#public {
+#enable(public);
 
 /// The user name for `uid`, or its number when the system has none.
 /// The result lives as long as the program. Windows has no uid database,
@@ -480,7 +480,7 @@ host_name :: () -> str {
     return raw_string(buffer.data, count).clone();
 }
 
-}
+#disable(public);
 
 // ---------------------------------------------------------------------------
 // Time formatting.
@@ -504,7 +504,7 @@ MONTHS: [12]str = .[
     "Dec"
 ];
 
-#public {
+#enable(public);
 
 Time_Style :: enum {
     Default;
@@ -652,12 +652,8 @@ pad9 :: (v: u32) -> str {
     return b.to_string();
 }
 
-}
-
 // ---------------------------------------------------------------------------
 // Sizes and permissions.
-
-#public {
 
 Size_Format :: enum {
     Decimal;
@@ -745,6 +741,4 @@ group_digits :: (value: s64) -> str {
         i += 3;
     }
     return b.to_string();
-}
-
 }

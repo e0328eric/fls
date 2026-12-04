@@ -12,7 +12,7 @@
 #import "util.glo";
 #import "theme.glo";
 
-#public {
+#enable(public);
 
 Entry :: struct {
     /// What is shown: the file name, or the path as typed for arguments.
@@ -78,8 +78,6 @@ Filter_Options :: struct {
     dereference: bool;
 }
 
-}
-
 Entry ::: instance Freeable {
     free :: (x: *Entry) {
         free_string(&x.name);
@@ -87,8 +85,6 @@ Entry ::: instance Freeable {
         free_string(&x.link_target);
     }
 }
-
-#public {
 
 /// Stats `path` and builds an entry shown as `name`. Both are copied.
 entry_make :: (path: str, name: str, dereference: bool = false) -> Entry {
@@ -315,9 +311,7 @@ entry_size :: (e: *const Entry) -> s64 {
     return e.meta.size;
 }
 
-}
-
-#public compare_field :: (field: Sort_Field, a: Entry, b: Entry) -> Ordering {
+compare_field :: (field: Sort_Field, a: Entry, b: Entry) -> Ordering {
     if field == {
     case .Name;
         return natural_compare(a.name, b.name, true);
@@ -354,6 +348,8 @@ entry_size :: (e: *const Entry) -> s64 {
         return .Equal;
     }
 }
+
+#disable(public);
 
 time_order :: (a: File_Timestamp, b: File_Timestamp) -> Ordering {
     if a.seconds != b.seconds return a.seconds <=> b.seconds;
