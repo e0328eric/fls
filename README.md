@@ -12,11 +12,11 @@ A fancy `ls` written in [Glosso](../glosso): one program with two faces.
 ## Building
 
 ```sh
-glosso first.glo          # writes build/fls
+glosso compile first.glo  # writes build/fls
 ```
 
 `first.glo` is a compile-time build script (optimized, `-O3`). For a quick
-unoptimized build, run `glosso main.glo -o build/fls`.
+unoptimized build, run `glosso compile main.glo -o build/fls`.
 
 ## The listing (`fls`)
 
@@ -81,7 +81,7 @@ Where it deliberately differs from eza:
 | `r` `n` | rename, new file (`name/` makes a directory) | `e` `o` `!` | `$EDITOR`, open with..., `$SHELL` here |
 | `.` `d` `P` `I` | hidden files, details, preview, icons | `t` | sort menu |
 | `i` | file information | `^L` `F5` | refresh (also automatic) |
-| `?` | help | `q` `Q` | quit (and write `--cd-file`), quit |
+| `?` | help | `q` `Esc` / `Q` | quit into the current directory / quit where you started |
 
 The mouse works too. Click to move, double-click to open, right-click to
 mark, and use the wheel to scroll. Click a context number to switch to it.
@@ -89,15 +89,34 @@ mark, and use the wheel to scroll. Click a context number to switch to it.
 Enter on a file runs `$FLS_OPENER`, `$NNN_OPENER` or the platform default
 (`start` on Windows, `xdg-open` elsewhere). `e`, `o` and
 `!` suspend the browser, give the terminal to the program, and come back to
-the browser when it exits. To make the shell follow the browser:
+the browser when it exits.
+
+A program cannot change the directory of the shell that started it, so for
+the shell to follow the browser, wrap `fls --tui` in a function:
 
 ```sh
 f() {
-    rm -f /tmp/fls-cd
-    fls --tui --cd-file /tmp/fls-cd "$@"
-    [ -f /tmp/fls-cd ] && cd "$(cat /tmp/fls-cd)"
+    fls_cd="$(mktemp)" || return
+    fls --tui --cd-file "$fls_cd" "$@"
+    [ -s "$fls_cd" ] && cd "$(cat "$fls_cd")"
+    command rm -f "$fls_cd"
 }
 ```
+
+In fish:
+
+```fish
+function f
+    set -l fls_cd (mktemp); or return
+    fls --tui --cd-file $fls_cd $argv
+    test -s $fls_cd; and cd (cat $fls_cd)
+    command rm -f $fls_cd
+end
+```
+
+`q` and `Esc` write the browser's directory to the `--cd-file`, so the shell
+follows it; `Esc` first clears a filter if one is applied. `Q`, `^C` and `^Q`
+write nothing, leaving the shell where it started.
 
 Command-line options carry over: `fls --tui -a -l -s size ~/Downloads` opens
 with hidden files, details and size order. Icons are on in the browser unless
@@ -116,7 +135,7 @@ and exit status 0.
 
 ```sh
 GLOSSO=glosso tests/run.sh   # everything below
-glosso --run -o build/unit_test tests/unit_test.glo
+glosso compile --run -o build/unit_test tests/unit_test.glo
 tests/tui_test.sh            # drives the browser through --snapshot/--keys
 tests/lol_test.py            # --lol in a pseudo-terminal: ^C, ^D and SIGINT
 tests/compare_eza.sh DIR     # diffs fls against eza for ~50 option sets

@@ -5,7 +5,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GLOSSO="${GLOSSO:-glosso}"
 status=0
-"$GLOSSO" --run -o "$ROOT/build/unit_test" "$ROOT/tests/unit_test.glo" 2>&1 | grep -v '^glosso:' || status=1
+"$GLOSSO" compile --run -o "$ROOT/build/unit_test" "$ROOT/tests/unit_test.glo" 2>&1 | grep -v '^glosso:' || status=1
 "$ROOT/tests/tui_test.sh" || status=1
 python3 -I "$ROOT/tests/lol_test.py" || status=1
 if command -v eza >/dev/null; then

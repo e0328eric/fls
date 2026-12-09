@@ -1,4 +1,4 @@
-// Build script: `glosso first.glo` writes build/fls.
+// Build script: `glosso compile first.glo` writes build/fls.
 #import "Compiler";
 #import "File_System/Path";
 #import "Format";

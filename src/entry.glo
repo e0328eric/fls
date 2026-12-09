@@ -280,15 +280,15 @@ sort_entries :: (entries: []Entry, options: Sort_Options) {
     }
 }
 
-compare_sorted :: (options: Sort_Options, a: Entry, b: Entry) -> Ordering {
-    order := compare_field(options.field, a, b);
+compare_sorted :: (options: Sort_Options, a: *const Entry, b: *const Entry) -> Ordering {
+    order := compare_field(options.field, a.*, b.*);
     if !options.reverse return order;
     if order == .Less return .Greater;
     if order == .Greater return .Less;
     return order;
 }
 
-compare_grouping :: (grouping: Dir_Grouping, a: Entry, b: Entry) -> Ordering {
+compare_grouping :: (grouping: Dir_Grouping, a: *const Entry, b: *const Entry) -> Ordering {
     if a.is_dir == b.is_dir return .Equal;
     first := ifx grouping == .First a.is_dir else b.is_dir;
     return ifx first Ordering.Less else Ordering.Greater;

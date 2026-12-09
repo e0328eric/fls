@@ -588,10 +588,14 @@ handle_key :: (app: *App, key: Terminal_Key, canvas: *Terminal_Canvas) {
         switch_tab(app, (app.current + step) % CONTEXTS);
         return;
     case .Escape;
+        // Esc first clears an applied filter; otherwise it quits like `q`.
         if tab.filter.count > 0 {
             free_string(&tab.filter);
             rebuild_view(app);
             clamp_cursor(app);
+        } else {
+            app.quit = true;
+            app.write_cd = true;
         }
         return;
     case .F5;
@@ -1689,7 +1693,7 @@ HELP_LINES: []str = .[
     "  p  copy selection here      v  move selection here",
     "  x  delete (selection or current)      r  rename      n  new file/dir/",
     "  e  edit in $EDITOR   o  open with...   !  shell here",
-    "  q  quit (writes --cd-file)   Q  quit without writing   ? help",
+    "  q Esc  quit into this dir (--cd-file)   Q  quit, stay put   ? help",
     "MOUSE",
     "  click selects, double-click opens, right-click marks, wheel scrolls",
 ];
